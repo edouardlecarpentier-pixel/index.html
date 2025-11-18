@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculateur de Capabilité - HamelinBrands</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@1.2.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8f1f7 100%);
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            color: #2c3e50;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* Language Selector */
+        .language-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 101, 181, 0.2);
+            padding: 12px;
+            z-index: 1000;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .language-selector label {
+            font-weight: 600;
+            color: #0065b5;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .language-selector select {
+            padding: 6px 10px;
+            border: 2px solid #0065b5;
+            border-radius: 6px;
+            background: #f8fafb;
+            color: #0065b5;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .language-selector select:hover {
+            background: #fff;
+            border-color: #00b6f1;
+        }
+        
+        /* Header avec logo */
+        .hb-header {
+            background: linear-gradient(135deg, #0065b5 0%, #00b6f1 100%);
+            color: #fff;
+            padding: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(0, 101, 181, 0.3);
+            margin-bottom: 30px;
+            border-radius: 12px;
+        }
+        .hb-logo {
+            height: 45px;
+            margin-right: 20px;
+            filter: brightness(1.1);
+        }
+        .hb-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        /* Container principal */
+        .hb-main {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 12px 40px rgba(0, 101, 181, 0.15);
+            padding: 40px;
+        }
+        
+        /* Sections */
+        .hb-section {
+            margin-bottom: 32px;
+        }
+        .hb-section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #0065b5;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 3px solid #e8f1f7;
+            padding-bottom: 12px;
+        }
+        .hb-section-title::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #ff9500;
+            border-radius: 50%;
+        }
+        
+        /* Labels et inputs */
+        .hb-label {
+            font-weight: 600;
+            color: #0065b5;
+            margin-bottom: 8px;
+            display: block;
+            font-size: 0.95rem;
+        }
+        .hb-input-wrapper {
+            margin-bottom: 14px;
+        }
+        .hb-input, .hb-textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e0e8f0;
+            border-radius: 8px;
+            background: #f8fafb;
+            font-size: 1rem;
+            color: #2c3e50;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .hb-input:focus, .hb-textarea:focus {
+            outline: none;
+            border-color: #00b6f1;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(0, 182, 241, 0.1);
+        }
+        .hb-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Boutons */
+        .hb-button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        .hb-btn {
+            background: linear-gradient(135deg, #0065b5 0%, #00a8e8 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 101, 181, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .hb-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 101, 181, 0.35);
+            background: linear-gradient(135deg, #00a8e8 0%, #0065b5 100%);
+        }
+        .hb-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(0, 101, 181, 0.2);
+        }
+        .hb-btn.secondary {
+            background: linear-gradient(135deg, #e0e8f0 0%, #d0dce8 100%);
+            color: #0065b5;
+            border: 2px solid #b8cce0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        .hb-btn.secondary:hover {
+            background: linear-gradient(135deg, #d0dce8 0%, #c0cee0 100%);
+            border-color: #0065b5;
+        }
+        .hb-btn.warning {
+            background: linear-gradient(135deg, #ff9500 0%, #ff7c00 100%);
+            box-shadow: 0 4px 12px rgba(255, 149, 0, 0.25);
+        }
+        .hb-btn.warning:hover {
+            background: linear-gradient(135deg, #ff7c00 0%, #ff6200 100%);
+            box-shadow: 0 6px 20px rgba(255, 149, 0, 0.35);
+        }
+        .hb-btn.small {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+        }
+        
+        /* Messages de feedback */
+        .feedback {
+            font-size: 0.95rem;
+            color: #0065b5;
+            background: #e8f1f7;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border-left: 4px solid #00b6f1;
+            display: none;
+        }
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        /* Grille pour inputs */
+        .hb-input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        /* Projet info card */
+        .project-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+        
+        /* Tableau de résultats */
+        .hb-summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #f8fafb;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+        .hb-summary-table th {
+            background: linear-gradient(135deg, #0065b5 0%, #00b6f1 100%);
+            color: #fff;
+            padding: 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .hb-summary-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e0e8f0;
+        }
+        .hb-summary-table tr:last-child td {
+            border-bottom: none;
+        }
+        .hb-summary-table tr:hover {
+            background: #f0f4f8;
+        }
+        
+        /* Status badges */
+        .status-good {
+            background: #d4f4dd;
+            color: #0d7a3c;
+            border: 1px solid #8fdbaa;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+        .status-marginal {
+            background: #fff4d1;
+            color: #8b6600;
+            border: 1px solid #ffd966;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+        .status-bad {
+            background: #ffd1d1;
+            color: #8b0000;
+            border: 1px solid #ff9999;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+        
+        /* Interprétation */
+        .hb-interpretation {
+            padding: 16px 18px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            border-left: 5px solid;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .interp-good {
+            background: linear-gradient(135deg, #d4f4dd 0%, #c8ead8 100%);
+            color: #0d7a3c;
+            border-left-color: #27ae60;
+        }
+        .interp-marginal {
+            background: linear-gradient(135deg, #fff4d1 0%, #fef5c3 100%);
+            color: #8b6600;
+            border-left-color: #f39c12;
+        }
+        .interp-bad {
+            background: linear-gradient(135deg, #ffd1d1 0%, #ffc4c4 100%);
+            color: #8b0000;
+            border-left-color: #ff9500;
+        }
+        
+        /* Navigation des onglets */
+        .hb-tab-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 18px;
+            border-bottom: 2px solid #e0e8f0;
+            padding-bottom: 0;
+            flex-wrap: wrap;
+        }
+        .hb-tab-btn {
+            background: transparent;
+            border: none;
+            color: #0065b5;
+            border-bottom: 3px solid transparent;
+            padding: 12px 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+        .hb-tab-btn:hover {
+            background: #f0f4f8;
+            border-bottom-color: #ff9500;
+        }
+        .hb-tab-btn.active {
+            color: #fff;
+            background: linear-gradient(135deg, #0065b5 0%, #00b6f1 100%);
+            border-bottom-color: #ff9500;
+            border-radius: 6px 6px 0 0;
+        }
+        
+        /* Conteneurs de graphiques */
+        .chart-container {
+            width: 100%;
+            height: 600px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8fafb 0%, #f0f4f8 100%);
+            border-radius: 10px;
+            border: 2px solid #e0e8f0;
+            display: none;
+            animation: fadeIn 0.3s ease;
+            position: relative;
+        }
+        .chart-container.active {
+            display: block;
+        }
+        
+        /* Contrôles du graphique */
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .chart-info {
+            background: #e8f1f7;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #0065b5;
+            margin-bottom: 12px;
+            border-left: 4px solid #00b6f1;
+        }
+        
+        /* Wrapper pour centrer les boutons */
+        .buttons-bottom-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e8f0;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0065b5;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #0065b5;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+        }
+        
+        .modal-close:hover {
+            color: #ff9500;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            border-top: 2px solid #e0e8f0;
+            padding-top: 20px;
+        }
+        
+        .email-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #0065b5 0%, #00b6f1 100%);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin: 4px 4px 4px 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .email-tag .remove {
+            margin-left: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .email-tag .remove:hover {
+            text-decoration: underline;
+        }
+        
+        .email-tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            min-height: 30px;
+            padding: 8px;
+            background: #f8fafb;
+            border: 2px solid #e0e8f0;
+            border-radius: 8px;
+        }
+        
+        /* Responsif */
+        @media (max-width: 768px) {
+            .language-selector {
+                position: static;
+                margin-bottom: 20px;
+                flex-direction: column;
+            }
+            .hb-main {
+                padding: 24px;
+                max-width: 100%;
+            }
+            .hb-title {
+                font-size: 1.5rem;
+            }
+            .hb-button-group {
+                flex-direction: column;
+            }
+            .hb-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .hb-input-grid {
+                grid-template-columns: 1fr;
+            }
+            .project-info-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-container {
+                height: 450px;
+            }
+            .chart-controls {
+                flex-wrap: wrap;
+            }
+            .buttons-bottom-wrapper {
+                flex-direction: column;
+            }
+            .buttons-bottom-wrapper .hb-btn {
+                width: 100%;
+            }
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+        
+        /* Icônes emoji */
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Selector -->
+    <div class="language-selector">
+        <label for="languageSelect">🌐 Langue:</label>
+        <select id="languageSelect">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+            <option value="es">Español</option>
+        </select>
+    </div>
+
+    <div class="hb-header">
+        <img src="img/hamelinbrands-logo.png" alt="HamelinBrands" class="hb-logo" onerror="this.style.display='none'">
+        <span class="hb-title"><span class="emoji">📊</span><span id="title-main">Calculateur de Capabilité</span></span>
+    </div>
+
+    <div class="hb-main">
+        <!-- Section Informations Projet -->
+        <div class="hb-section">
+            <div class="hb-section-title"><span class="emoji">📋</span><span id="title-project">Informations du Projet</span></div>
+            
+            <div class="project-info-grid">
+                <div class="hb-input-wrapper">
+                    <label class="hb-label" for="projectName" id="label-projectName">Nom du Projet</label>
+                    <input type="text" id="projectName" class="hb-input" id="placeholder-projectName">
+                </div>
+                <div class="hb-input-wrapper">
+                    <label class="hb-label" for="pilotName" id="label-pilotName">Pilote / Responsable</label>
+                    <input type="text" id="pilotName" class="hb-input" id="placeholder-pilotName">
+                </div>
+                <div class="hb-input-wrapper">
+                    <label class="hb-label" for="analysisDate" id="label-analysisDate">Date d'analyse</label>
+                    <input type="date" id="analysisDate" class="hb-input">
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Données d'entrée -->
+        <div class="hb-section">
+            <div class="hb-section-title"><span class="emoji">📈</span><span id="title-data">Saisie des Données</span></div>
+            <p style="font-size: 0.95rem; color: #555; margin-bottom: 16px;" id="info-data"></p>
+            
+            <div class="hb-input-wrapper">
+                <label class="hb-label" for="dataInput" id="label-dataInput">Données de mesure</label>
+                <textarea id="dataInput" class="hb-textarea" id="placeholder-dataInput"></textarea>
+            </div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="hb-input-grid">
+                <div class="hb-input-wrapper">
+                    <label class="hb-label" for="lslInput" id="label-lslInput">Limite Inférieure de Spécification (LSI)</label>
+                    <input type="number" step="any" id="lslInput" class="hb-input" id="placeholder-lslInput">
+                </div>
+                <div class="hb-input-wrapper">
+                    <label class="hb-label" for="uslInput" id="label-uslInput">Limite Supérieure de Spécification (LSS)</label>
+                    <input type="number" step="any" id="uslInput" class="hb-input" id="placeholder-uslInput">
+                </div>
+                <div class="hb-input-wrapper">
+                    <label class="hb-label" for="targetInput" id="label-targetInput">Valeur Cible (optionnel)</label>
+                    <input type="number" step="any" id="targetInput" class="hb-input" id="placeholder-targetInput">
+                </div>
+            </div>
+            
+            <div class="hb-button-group">
+                <button class="hb-btn" id="calculateBtn"><span class="emoji">🧮</span><span id="btn-calculate">Calculer la Capabilité</span></button>
+                <button class="hb-btn secondary" id="loadExampleBtn"><span class="emoji">📝</span><span id="btn-example">Charger un exemple</span></button>
+                <button class="hb-btn secondary" id="clearBtn"><span class="emoji">🗑️</span><span id="btn-clear">Effacer</span></button>
+            </div>
+        </div>
+
+        <!-- Section Résultats -->
+        <div id="resultSection" style="display:none;">
+            <!-- En-tête du rapport -->
+            <div id="reportHeader" class="report-header" style="display:none;"></div>
+
+            <div class="hb-section">
+                <div class="hb-section-title"><span class="emoji">📈</span><span id="title-stats">Statistiques Descriptives</span></div>
+                <div id="statsTable"></div>
+            </div>
+
+            <div class="hb-section">
+                <div class="hb-section-title"><span class="emoji">🎯</span><span id="title-capability">Indices de Capabilité</span></div>
+                <table class="hb-summary-table">
+                    <thead>
+                        <tr>
+                            <th id="table-index">Indice</th>
+                            <th id="table-value">Valeur</th>
+                            <th id="table-formula">Formule</th>
+                            <th id="table-status">Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody id="capabilityTable"></tbody>
+                </table>
+            </div>
+
+            <div class="hb-section">
+                <div class="hb-section-title"><span class="emoji">💡</span><span id="title-interpretation">Interprétation</span></div>
+                <div id="interpretationDiv"></div>
+            </div>
+
+            <div class="hb-section">
+                <div class="hb-section-title"><span class="emoji">📊</span><span id="title-graphs">Graphiques</span></div>
+                <div class="hb-tab-nav">
+                    <button class="hb-tab-btn active" id="tab1Btn"><span id="tab-histogram">📊 Histogramme</span></button>
+                    <button class="hb-tab-btn" id="tab2Btn"><span id="tab-points">📍 Nuage de Points</span></button>
+                    <button class="hb-tab-btn" id="tab3Btn"><span id="tab-capability">🎯 Capabilité</span></button>
+                </div>
+                
+                <div class="chart-container active" id="tab1Chart">
+                    <canvas id="histogramChart"></canvas>
+                </div>
+                
+                <div class="chart-container" id="tab2Chart">
+                    <div class="chart-info" id="chart-info-points"></div>
+                    <div class="chart-controls">
+                        <button class="hb-btn small secondary" id="resetZoomBtn"><span class="emoji">🔄</span><span id="btn-reset">Réinitialiser zoom</span></button>
+                    </div>
+                    <canvas id="pointsChart"></canvas>
+                </div>
+                
+                <div class="chart-container" id="tab3Chart">
+                    <canvas id="capabilityChart"></canvas>
+                </div>
+            </div>
+
+            <div class="buttons-bottom-wrapper">
+                <button class="hb-btn warning" id="exportBtn"><span class="emoji">💾</span><span id="btn-export">Exporter les résultats</span></button>
+                <button class="hb-btn warning" id="emailBtn"><span class="emoji">📧</span><span id="btn-email">Envoyer par Email</span></button>
+                <button class="hb-btn warning" id="printBtn"><span class="emoji">🖨️</span><span id="btn-print">Imprimer</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Email -->
+    <div id="emailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span><span class="emoji">📧</span><span id="modal-title">Envoyer par Email</span></span>
+                <button class="modal-close" id="closeModalBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="hb-input-wrapper">
+                    <label class="hb-label" id="label-recipients">Destinataires (email)</label>
+                    <input type="email" id="recipientInput" class="hb-input" id="placeholder-recipients" placeholder="email@example.com">
+                    <p style="font-size: 0.85rem; color: #666; margin-top: 4px;" id="hint-recipients"></p>
+                </div>
+                
+                <div id="emailTagsContainer" class="email-tags-container"></div>
+                
+                <div class="hb-input-wrapper">
+                    <label class="hb-label" id="label-subject">Objet du message</label>
+                    <input type="text" id="emailSubject" class="hb-input" id="placeholder-subject">
+                </div>
+                
+                <div class="hb-input-wrapper">
+                    <label class="hb-label" id="label-message">Message personnalisé (optionnel)</label>
+                    <textarea id="emailMessage" class="hb-textarea" id="placeholder-message" style="min-height: 80px;"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="hb-btn secondary" id="cancelEmailBtn"><span id="btn-cancel">Annuler</span></button>
+                <button class="hb-btn warning" id="sendEmailBtn"><span class="emoji">✉️</span><span id="btn-send">Envoyer</span></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Traductions
+        const translations = {
+            fr: {
+                titleMain: "Calculateur de Capabilité",
+                titleProject: "Informations du Projet",
+                labelProjectName: "Nom du Projet",
+                placeholderProjectName: "ex: Amélioration process machine RO3",
+                labelPilotName: "Pilote / Responsable",
+                placeholderPilotName: "ex: Jean Dupont",
+                labelAnalysisDate: "Date d'analyse",
+                titleData: "Saisie des Données",
+                infoData: "ℹ️ Entrez vos données de mesure et les limites de spécification. Minimum 2 points de données requis.",
+                labelDataInput: "Données de mesure",
+                placeholderDataInput: "Saisir ou coller les mesures (séparées par des virgules, espaces ou retours à la ligne)...",
+                labelLslInput: "Limite Inférieure de Spécification (LSI)",
+                placeholderLslInput: "ex: 25",
+                labelUslInput: "Limite Supérieure de Spécification (LSS)",
+                placeholderUslInput: "ex: 40",
+                labelTargetInput: "Valeur Cible (optionnel)",
+                placeholderTargetInput: "ex: 32.5",
+                btnCalculate: "Calculer la Capabilité",
+                btnExample: "Charger un exemple",
+                btnClear: "Effacer",
+                titleStats: "Statistiques Descriptives",
+                titleCapability: "Indices de Capabilité",
+                tableIndex: "Indice",
+                tableValue: "Valeur",
+                tableFormula: "Formule",
+                tableStatus: "Statut",
+                titleInterpretation: "Interprétation",
+                titleGraphs: "Graphiques",
+                tabHistogram: "📊 Histogramme",
+                tabPoints: "📍 Nuage de Points",
+                tabCapability: "🎯 Capabilité",
+                chartInfoPoints: "💡 <strong>Astuces :</strong> Zoom/Pan activé | Scroll pour zoomer | Clic droit pour réinitialiser | Souris pour faire glisser",
+                btnReset: "Réinitialiser zoom",
+                btnExport: "Exporter les résultats",
+                btnEmail: "Envoyer par Email",
+                btnPrint: "Imprimer",
+                modalTitle: "Envoyer par Email",
+                labelRecipients: "Destinataires (email)",
+                placeholderRecipients: "email@example.com",
+                hintRecipients: "Entrez une adresse email et appuyez sur Entrée pour ajouter plusieurs destinataires",
+                labelSubject: "Objet du message",
+                placeholderSubject: "ex: Rapport de Capabilité - Machine RO3",
+                labelMessage: "Message personnalisé (optionnel)",
+                placeholderMessage: "Votre message ici...",
+                btnCancel: "Annuler",
+                btnSend: "Envoyer",
+                projectName: "Machine RO3 - Ruling Q5C000",
+                pilotName: "Équipe Qualité",
+                formatAutomatic: "✓ Données formatées automatiquement",
+                formatLoadedExample: "✓ Exemple chargé & formaté automatiquement",
+                errorInput: "Erreur: Entrez au moins 2 valeurs, LSI et LSS, avec LSS > LSI.",
+                errorEmail: "Erreur: Entrez au moins une adresse email valide.",
+                sampleSize: "Taille d'échantillon (n)",
+                mean: "Moyenne (μ)",
+                stddev: "Écart-type (σ)",
+                minimum: "Minimum",
+                maximum: "Maximum",
+                range: "Étendue",
+                numberMeasures: "Nombre de mesures",
+                centerDistribution: "Centre de la distribution",
+                dataDispersion: "Dispersion des données",
+                lowestValue: "Valeur la plus basse",
+                highestValue: "Valeur la plus haute",
+                maxMin: "Max - Min",
+                capable: "Capable",
+                toImprove: "À améliorer",
+                notCapable: "Non capable",
+                cpFormula: "(USL-LSL)/(6σ)",
+                cpkFormula: "min(CPU,CPL)",
+                cpuFormula: "(USL-μ)/(3σ)",
+                cplFormula: "(μ-LSL)/(3σ)",
+                itFormula: "USL-LSL",
+                capabilityExcellent: "✅ Processus très capable - Excellent",
+                capabilityImprove: "⚠️ Processus marginalement capable - À améliorer",
+                capabilityNotCapable: "❌ Processus non capable - Action corrective requise",
+                capabilityNotCentered: "⚠️ Processus mal centré - Écart à la cible:",
+                unitDifference: "unités",
+                project: "Projet",
+                pilot: "Pilote",
+                analysisDate: "Date d'analyse",
+                reportTitle: "📋 Rapport d'Analyse de Capabilité",
+                distributionTitle: "Distribution des mesures",
+                pointsCloudTitle: "Nuage de Points - Mesures vs Limites de Tolérance",
+                upperLimit: "LSS (Limite Supérieure)",
+                lowerLimit: "LSI (Limite Inférieure)",
+                target: "Cible",
+                capabilityDiagramTitle: "Diagramme de Capabilité - Processus vs Limites",
+                limits: "Limites",
+                processData: "Mesures",
+                sigma3: "±3σ",
+                measureNumber: "N° de mesure",
+                measureValue: "Valeur de mesure",
+                emailSuccess: "✅ Email copié! Utilisez votre client email pour l'envoyer.",
+                emailSent: "✅ Rapport prêt à être envoyé!"
+            },
+            en: {
+                titleMain: "Process Capability Calculator",
+                titleProject: "Project Information",
+                labelProjectName: "Project Name",
+                placeholderProjectName: "ex: Machine RO3 improvement",
+                labelPilotName: "Pilot / Responsible",
+                placeholderPilotName: "ex: John Smith",
+                labelAnalysisDate: "Analysis Date",
+                titleData: "Data Entry",
+                infoData: "ℹ️ Enter your measurement data and specification limits. Minimum 2 data points required.",
+                labelDataInput: "Measurement Data",
+                placeholderDataInput: "Enter or paste measurements (separated by commas, spaces or line breaks)...",
+                labelLslInput: "Lower Specification Limit (LSL)",
+                placeholderLslInput: "ex: 25",
+                labelUslInput: "Upper Specification Limit (USL)",
+                placeholderUslInput: "ex: 40",
+                labelTargetInput: "Target Value (optional)",
+                placeholderTargetInput: "ex: 32.5",
+                btnCalculate: "Calculate Capability",
+                btnExample: "Load Example",
+                btnClear: "Clear",
+                titleStats: "Descriptive Statistics",
+                titleCapability: "Capability Indices",
+                tableIndex: "Index",
+                tableValue: "Value",
+                tableFormula: "Formula",
+                tableStatus: "Status",
+                titleInterpretation: "Interpretation",
+                titleGraphs: "Graphs",
+                tabHistogram: "📊 Histogram",
+                tabPoints: "📍 Point Cloud",
+                tabCapability: "🎯 Capability",
+                chartInfoPoints: "💡 <strong>Tips:</strong> Zoom/Pan enabled | Scroll to zoom | Right-click to reset | Mouse to drag",
+                btnReset: "Reset Zoom",
+                btnExport: "Export Results",
+                btnEmail: "Send by Email",
+                btnPrint: "Print",
+                modalTitle: "Send by Email",
+                labelRecipients: "Recipients (email)",
+                placeholderRecipients: "email@example.com",
+                hintRecipients: "Enter an email address and press Enter to add multiple recipients",
+                labelSubject: "Message Subject",
+                placeholderSubject: "ex: Capability Report - Machine RO3",
+                labelMessage: "Custom Message (optional)",
+                placeholderMessage: "Your message here...",
+                btnCancel: "Cancel",
+                btnSend: "Send",
+                projectName: "Machine RO3 - Ruling Q5C000",
+                pilotName: "Quality Team",
+                formatAutomatic: "✓ Data formatted automatically",
+                formatLoadedExample: "✓ Example loaded & formatted automatically",
+                errorInput: "Error: Enter at least 2 values, LSL and USL, with USL > LSL.",
+                errorEmail: "Error: Enter at least one valid email address.",
+                sampleSize: "Sample size (n)",
+                mean: "Mean (μ)",
+                stddev: "Standard deviation (σ)",
+                minimum: "Minimum",
+                maximum: "Maximum",
+                range: "Range",
+                numberMeasures: "Number of measurements",
+                centerDistribution: "Center of distribution",
+                dataDispersion: "Data dispersion",
+                lowestValue: "Lowest value",
+                highestValue: "Highest value",
+                maxMin: "Max - Min",
+                capable: "Capable",
+                toImprove: "Needs Improvement",
+                notCapable: "Not Capable",
+                cpFormula: "(USL-LSL)/(6σ)",
+                cpkFormula: "min(CPU,CPL)",
+                cpuFormula: "(USL-μ)/(3σ)",
+                cplFormula: "(μ-LSL)/(3σ)",
+                itFormula: "USL-LSL",
+                capabilityExcellent: "✅ Process highly capable - Excellent",
+                capabilityImprove: "⚠️ Process marginally capable - Improvement needed",
+                capabilityNotCapable: "❌ Process not capable - Corrective action required",
+                capabilityNotCentered: "⚠️ Process not centered - Gap from target:",
+                unitDifference: "units",
+                project: "Project",
+                pilot: "Pilot",
+                analysisDate: "Analysis Date",
+                reportTitle: "📋 Capability Analysis Report",
+                distributionTitle: "Distribution of measurements",
+                pointsCloudTitle: "Point Cloud - Measurements vs Tolerance Limits",
+                upperLimit: "USL (Upper Specification Limit)",
+                lowerLimit: "LSL (Lower Specification Limit)",
+                target: "Target",
+                capabilityDiagramTitle: "Capability Diagram - Process vs Limits",
+                limits: "Limits",
+                processData: "Measurements",
+                sigma3: "±3σ",
+                measureNumber: "Measurement #",
+                measureValue: "Measurement Value",
+                emailSuccess: "✅ Email copied! Use your email client to send it.",
+                emailSent: "✅ Report ready to send!"
+            },
+            de: {
+                titleMain: "Prozessfähigkeitsrechner",
+                titleProject: "Projektinformation",
+                labelProjectName: "Projektname",
+                placeholderProjectName: "z.B.: Verbesserung Maschine RO3",
+                labelPilotName: "Pilot / Verantwortlicher",
+                placeholderPilotName: "z.B.: Hans Mueller",
+                labelAnalysisDate: "Analysedatum",
+                titleData: "Dateneingabe",
+                infoData: "ℹ️ Geben Sie Ihre Messdaten und Spezifikationsgrenzen ein. Mindestens 2 Datenpunkte erforderlich.",
+                labelDataInput: "Messdaten",
+                placeholderDataInput: "Messwerte eingeben oder einfügen (durch Kommas, Leerzeichen oder Zeilenumbrüche getrennt)...",
+                labelLslInput: "Untere Spezifikationsgrenze (LSL)",
+                placeholderLslInput: "z.B.: 25",
+                labelUslInput: "Obere Spezifikationsgrenze (USL)",
+                placeholderUslInput: "z.B.: 40",
+                labelTargetInput: "Zielwert (optional)",
+                placeholderTargetInput: "z.B.: 32,5",
+                btnCalculate: "Fähigkeit berechnen",
+                btnExample: "Beispiel laden",
+                btnClear: "Löschen",
+                titleStats: "Deskriptive Statistik",
+                titleCapability: "Fähigkeitsindizes",
+                tableIndex: "Index",
+                tableValue: "Wert",
+                tableFormula: "Formel",
+                tableStatus: "Status",
+                titleInterpretation: "Interpretation",
+                titleGraphs: "Grafiken",
+                tabHistogram: "📊 Histogramm",
+                tabPoints: "📍 Punktewolke",
+                tabCapability: "🎯 Fähigkeit",
+                chartInfoPoints: "💡 <strong>Tipps:</strong> Zoom/Pan aktiviert | Scroll zum Zoomen | Rechtsklick zum Zurücksetzen | Maus zum Ziehen",
+                btnReset: "Zoom zurücksetzen",
+                btnExport: "Ergebnisse exportieren",
+                btnEmail: "Per E-Mail senden",
+                btnPrint: "Drucken",
+                modalTitle: "Per E-Mail senden",
+                labelRecipients: "Empfänger (E-Mail)",
+                placeholderRecipients: "email@example.com",
+                hintRecipients: "Geben Sie eine E-Mail-Adresse ein und drücken Sie die Eingabetaste, um mehrere Empfänger hinzuzufügen",
+                labelSubject: "Nachrichtenbetreff",
+                placeholderSubject: "z.B.: Fähigkeitsbericht - Maschine RO3",
+                labelMessage: "Benutzerdefinierte Nachricht (optional)",
+                placeholderMessage: "Ihre Nachricht hier...",
+                btnCancel: "Abbrechen",
+                btnSend: "Senden",
+                projectName: "Maschine RO3 - Ruling Q5C000",
+                pilotName: "Qualitätsteam",
+                formatAutomatic: "✓ Daten automatisch formatiert",
+                formatLoadedExample: "✓ Beispiel geladen und automatisch formatiert",
+                errorInput: "Fehler: Geben Sie mindestens 2 Werte, LSL und USL, mit USL > LSL ein.",
+                errorEmail: "Fehler: Geben Sie mindestens eine gültige E-Mail-Adresse ein.",
+                sampleSize: "Stichprobengröße (n)",
+                mean: "Mittelwert (μ)",
+                stddev: "Standardabweichung (σ)",
+                minimum: "Minimum",
+                maximum: "Maximum",
+                range: "Bereich",
+                numberMeasures: "Anzahl der Messungen",
+                centerDistribution: "Verteilungsmittelpunkt",
+                dataDispersion: "Datendispersion",
+                lowestValue: "Niedrigster Wert",
+                highestValue: "Höchster Wert",
+                maxMin: "Max - Min",
+                capable: "Fähig",
+                toImprove: "Zu verbessern",
+                notCapable: "Nicht fähig",
+                cpFormula: "(USL-LSL)/(6σ)",
+                cpkFormula: "min(CPU,CPL)",
+                cpuFormula: "(USL-μ)/(3σ)",
+                cplFormula: "(μ-LSL)/(3σ)",
+                itFormula: "USL-LSL",
+                capabilityExcellent: "✅ Prozess hochgradig fähig - Ausgezeichnet",
+                capabilityImprove: "⚠️ Prozess grenzwertig fähig - Verbesserung erforderlich",
+                capabilityNotCapable: "❌ Prozess nicht fähig - Korrekturmaßnahme erforderlich",
+                capabilityNotCentered: "⚠️ Prozess nicht zentriert - Abweichung vom Ziel:",
+                unitDifference: "Einheiten",
+                project: "Projekt",
+                pilot: "Pilot",
+                analysisDate: "Analysedatum",
+                reportTitle: "📋 Prozessfähigkeitsanalysebericht",
+                distributionTitle: "Verteilung der Messungen",
+                pointsCloudTitle: "Punktewolke - Messungen vs. Toleranzgrenzen",
+                upperLimit: "USL (Obere Spezifikationsgrenze)",
+                lowerLimit: "LSL (Untere Spezifikationsgrenze)",
+                target: "Zielwert",
+                capabilityDiagramTitle: "Fähigkeitsdiagramm - Prozess vs. Grenzen",
+                limits: "Grenzen",
+                processData: "Messungen",
+                sigma3: "±3σ",
+                measureNumber: "Messnummer",
+                measureValue: "Messwert",
+                emailSuccess: "✅ E-Mail kopiert! Verwenden Sie Ihren E-Mail-Client zum Senden.",
+                emailSent: "✅ Bericht bereit zum Versenden!"
+            },
+            es: {
+                titleMain: "Calculadora de Capacidad de Proceso",
+                titleProject: "Información del Proyecto",
+                labelProjectName: "Nombre del Proyecto",
+                placeholderProjectName: "ej: Mejora máquina RO3",
+                labelPilotName: "Piloto / Responsable",
+                placeholderPilotName: "ej: Juan García",
+                labelAnalysisDate: "Fecha de análisis",
+                titleData: "Entrada de Datos",
+                infoData: "ℹ️ Ingrese sus datos de medición y límites de especificación. Se requieren mínimo 2 puntos de datos.",
+                labelDataInput: "Datos de Medición",
+                placeholderDataInput: "Ingrese o pegue mediciones (separadas por comas, espacios o saltos de línea)...",
+                labelLslInput: "Límite Inferior de Especificación (LSL)",
+                placeholderLslInput: "ej: 25",
+                labelUslInput: "Límite Superior de Especificación (USL)",
+                placeholderUslInput: "ej: 40",
+                labelTargetInput: "Valor Objetivo (opcional)",
+                placeholderTargetInput: "ej: 32,5",
+                btnCalculate: "Calcular Capacidad",
+                btnExample: "Cargar Ejemplo",
+                btnClear: "Limpiar",
+                titleStats: "Estadísticas Descriptivas",
+                titleCapability: "Índices de Capacidad",
+                tableIndex: "Índice",
+                tableValue: "Valor",
+                tableFormula: "Fórmula",
+                tableStatus: "Estado",
+                titleInterpretation: "Interpretación",
+                titleGraphs: "Gráficos",
+                tabHistogram: "📊 Histograma",
+                tabPoints: "📍 Nube de Puntos",
+                tabCapability: "🎯 Capacidad",
+                chartInfoPoints: "💡 <strong>Consejos:</strong> Zoom/Pan activado | Desplazarse para ampliar | Clic derecho para restablecer | Arrastrar con el ratón",
+                btnReset: "Restablecer Zoom",
+                btnExport: "Exportar Resultados",
+                btnEmail: "Enviar por Correo",
+                btnPrint: "Imprimir",
+                modalTitle: "Enviar por Correo",
+                labelRecipients: "Destinatarios (correo electrónico)",
+                placeholderRecipients: "email@example.com",
+                hintRecipients: "Ingrese una dirección de correo electrónico y presione Entrar para agregar varios destinatarios",
+                labelSubject: "Asunto del Mensaje",
+                placeholderSubject: "ej: Informe de Capacidad - Máquina RO3",
+                labelMessage: "Mensaje Personalizado (opcional)",
+                placeholderMessage: "Su mensaje aquí...",
+                btnCancel: "Cancelar",
+                btnSend: "Enviar",
+                projectName: "Máquina RO3 - Ruling Q5C000",
+                pilotName: "Equipo de Calidad",
+                formatAutomatic: "✓ Datos formateados automáticamente",
+                formatLoadedExample: "✓ Ejemplo cargado y formateado automáticamente",
+                errorInput: "Error: Ingrese al menos 2 valores, LSL y USL, con USL > LSL.",
+                errorEmail: "Error: Ingrese al menos una dirección de correo electrónico válida.",
+                sampleSize: "Tamaño de muestra (n)",
+                mean: "Media (μ)",
+                stddev: "Desviación estándar (σ)",
+                minimum: "Mínimo",
+                maximum: "Máximo",
+                range: "Rango",
+                numberMeasures: "Número de mediciones",
+                centerDistribution: "Centro de la distribución",
+                dataDispersion: "Dispersión de datos",
+                lowestValue: "Valor más bajo",
+                highestValue: "Valor más alto",
+                maxMin: "Máx - Mín",
+                capable: "Capaz",
+                toImprove: "Necesita Mejora",
+                notCapable: "No Capaz",
+                cpFormula: "(USL-LSL)/(6σ)",
+                cpkFormula: "min(CPU,CPL)",
+                cpuFormula: "(USL-μ)/(3σ)",
+                cplFormula: "(μ-LSL)/(3σ)",
+                itFormula: "USL-LSL",
+                capabilityExcellent: "✅ Proceso muy capaz - Excelente",
+                capabilityImprove: "⚠️ Proceso marginalmente capaz - Mejora necesaria",
+                capabilityNotCapable: "❌ Proceso no capaz - Acción correctiva requerida",
+                capabilityNotCentered: "⚠️ Proceso no centrado - Desviación del objetivo:",
+                unitDifference: "unidades",
+                project: "Proyecto",
+                pilot: "Piloto",
+                analysisDate: "Fecha de análisis",
+                reportTitle: "📋 Informe de Análisis de Capacidad",
+                distributionTitle: "Distribución de mediciones",
+                pointsCloudTitle: "Nube de Puntos - Mediciones vs Límites de Tolerancia",
+                upperLimit: "USL (Límite Superior de Especificación)",
+                lowerLimit: "LSL (Límite Inferior de Especificación)",
+                target: "Objetivo",
+                capabilityDiagramTitle: "Diagrama de Capacidad - Proceso vs Límites",
+                limits: "Límites",
+                processData: "Mediciones",
+                sigma3: "±3σ",
+                measureNumber: "Número de medición",
+                measureValue: "Valor de medición",
+                emailSuccess: "✅ ¡Correo copiado! Utilice su cliente de correo para enviarlo.",
+                emailSent: "✅ ¡Informe listo para enviar!"
+            }
+        };
+
+        let currentLanguage = 'fr';
+        let emailRecipients = [];
+        let reportData = null;
+
+        // Fonction pour mettre à jour la langue
+        function updateLanguage(lang) {
+            currentLanguage = lang;
+            const t = translations[lang];
+
+            // Titres et labels
+            document.getElementById('title-main').textContent = t.titleMain;
+            document.getElementById('title-project').textContent = t.titleProject;
+            document.getElementById('label-projectName').textContent = t.labelProjectName;
+            document.getElementById('projectName').placeholder = t.placeholderProjectName;
+            document.getElementById('label-pilotName').textContent = t.labelPilotName;
+            document.getElementById('pilotName').placeholder = t.placeholderPilotName;
+            document.getElementById('label-analysisDate').textContent = t.labelAnalysisDate;
+            document.getElementById('title-data').textContent = t.titleData;
+            document.getElementById('info-data').textContent = t.infoData;
+            document.getElementById('label-dataInput').textContent = t.labelDataInput;
+            document.getElementById('dataInput').placeholder = t.placeholderDataInput;
+            document.getElementById('label-lslInput').textContent = t.labelLslInput;
+            document.getElementById('lslInput').placeholder = t.placeholderLslInput;
+            document.getElementById('label-uslInput').textContent = t.labelUslInput;
+            document.getElementById('uslInput').placeholder = t.placeholderUslInput;
+            document.getElementById('label-targetInput').textContent = t.labelTargetInput;
+            document.getElementById('targetInput').placeholder = t.placeholderTargetInput;
+
+            // Boutons
+            document.getElementById('btn-calculate').textContent = t.btnCalculate;
+            document.getElementById('btn-example').textContent = t.btnExample;
+            document.getElementById('btn-clear').textContent = t.btnClear;
+            document.getElementById('btn-reset').textContent = t.btnReset;
+            document.getElementById('btn-export').textContent = t.btnExport;
+            document.getElementById('btn-email').textContent = t.btnEmail;
+            document.getElementById('btn-print').textContent = t.btnPrint;
+
+            // Modal
+            document.getElementById('modal-title').textContent = t.modalTitle;
+            document.getElementById('label-recipients').textContent = t.labelRecipients;
+            document.getElementById('recipientInput').placeholder = t.placeholderRecipients;
+            document.getElementById('hint-recipients').textContent = t.hintRecipients;
+            document.getElementById('label-subject').textContent = t.labelSubject;
+            document.getElementById('emailSubject').placeholder = t.placeholderSubject;
+            document.getElementById('label-message').textContent = t.labelMessage;
+            document.getElementById('emailMessage').placeholder = t.placeholderMessage;
+            document.getElementById('btn-cancel').textContent = t.btnCancel;
+            document.getElementById('btn-send').textContent = t.btnSend;
+
+            // Onglets
+            document.getElementById('tab-histogram').textContent = t.tabHistogram;
+            document.getElementById('tab-points').textContent = t.tabPoints;
+            document.getElementById('tab-capability').textContent = t.tabCapability;
+
+            // Sections
+            document.getElementById('title-stats').textContent = t.titleStats;
+            document.getElementById('title-capability').textContent = t.titleCapability;
+            document.getElementById('title-interpretation').textContent = t.titleInterpretation;
+            document.getElementById('title-graphs').textContent = t.titleGraphs;
+
+            // Tableau
+            document.getElementById('table-index').textContent = t.tableIndex;
+            document.getElementById('table-value').textContent = t.tableValue;
+            document.getElementById('table-formula').textContent = t.tableFormula;
+            document.getElementById('table-status').textContent = t.tableStatus;
+
+            // Info du graphique
+            document.getElementById('chart-info-points').innerHTML = t.chartInfoPoints;
+
+            // Stocker la langue dans localStorage
+            localStorage.setItem('selectedLanguage', lang);
+        }
+
+        // Récupérer la langue sauvegardée ou utiliser le français par défaut
+        const savedLanguage = localStorage.getItem('selectedLanguage') || 'fr';
+        document.getElementById('languageSelect').value = savedLanguage;
+        updateLanguage(savedLanguage);
+
+        // Écouteur de changement de langue
+        document.getElementById('languageSelect').addEventListener('change', function() {
+            updateLanguage(this.value);
+        });
+
+        // Gestion du modal email
+        const emailModal = document.getElementById('emailModal');
+        const recipientInput = document.getElementById('recipientInput');
+        const emailTagsContainer = document.getElementById('emailTagsContainer');
+
+        document.getElementById('emailBtn').addEventListener('click', () => {
+            emailModal.classList.add('show');
+            recipientInput.focus();
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            emailModal.classList.remove('show');
+        });
+
+        document.getElementById('cancelEmailBtn').addEventListener('click', () => {
+            emailModal.classList.remove('show');
+        });
+
+        // Ajouter un email quand on appuie sur Entrée
+        recipientInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const email = recipientInput.value.trim();
+                if (email && isValidEmail(email)) {
+                    if (!emailRecipients.includes(email)) {
+                        emailRecipients.push(email);
+                        renderEmailTags();
+                        recipientInput.value = '';
+                    }
+                }
+                e.preventDefault();
+            }
+        });
+
+        function isValidEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function renderEmailTags() {
+            emailTagsContainer.innerHTML = '';
+            emailRecipients.forEach(email => {
+                const tag = document.createElement('div');
+                tag.className = 'email-tag';
+                tag.innerHTML = `${email} <span class="remove">×</span>`;
+                tag.querySelector('.remove').addEventListener('click', () => {
+                    emailRecipients = emailRecipients.filter(e => e !== email);
+                    renderEmailTags();
+                });
+                emailTagsContainer.appendChild(tag);
+            });
+        }
+
+        document.getElementById('sendEmailBtn').addEventListener('click', () => {
+            const t = translations[currentLanguage];
+            if (emailRecipients.length === 0) {
+                alert(t.errorEmail);
+                return;
+            }
+
+            const subject = document.getElementById('emailSubject').value || t.placeholderSubject;
+            const message = document.getElementById('emailMessage').value || '';
+            const recipientsStr = emailRecipients.join(', ');
+
+            // Créer le corps de l'email avec les résultats
+            let emailBody = message ? message + '\n\n' : '';
+            emailBody += '=' .repeat(50) + '\n';
+            emailBody += t.reportTitle + '\n';
+            emailBody += '=' .repeat(50) + '\n\n';
+            emailBody += reportData;
+
+            // Créer un lien mailto
+            const mailtoLink = `mailto:${recipientsStr}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
+            window.location.href = mailtoLink;
+
+            alert(t.emailSuccess);
+            emailModal.classList.remove('show');
+        });
+
+        // Couleurs HamelinBrands
+        const HB_BLUE = "#0065b5";
+        const HB_CYAN = "#00b6f1";
+        const HB_ORANGE = "#ff9500";
+        const HB_LIGHT = "#f0f4f8";
+        const HB_VERY_LIGHT = "#f8fafb";
+        const HB_GOOD = "#27ae60";
+        const HB_MARGINAL = "#f39c12";
+        const HB_BAD = "#e74c3c";
+
+        // Auto-formatage des données
+        function autoFormatData(text) {
+            const re = /[^\d.,\n\r ]/;
+            if(re.test(text)) return text;
+            text = text.replace(/[\n\r]+/g, ",");
+            text = text.replace(/ +/g, ",");
+            text = text.replace(/,{2,}/g, ",");
+            text = text.replace(/ *, */g, ",");
+            text = text.replace(/^,|,$/g, "");
+            return text;
+        }
+
+        const dataInput = document.getElementById('dataInput');
+        const feedback = document.getElementById('feedback');
+        
+        dataInput.addEventListener('input', function(e){
+            const formatted = autoFormatData(dataInput.value);
+            if(formatted !== dataInput.value) {
+                dataInput.value = formatted;
+                const t = translations[currentLanguage];
+                feedback.textContent = t.formatAutomatic;
+                feedback.classList.add('show');
+                setTimeout(() => feedback.classList.remove('show'), 3000);
+            }
+        });
+
+        // Initialiser la date d'aujourd'hui
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('analysisDate').value = today;
+
+        // Navigation des onglets
+        const tabs = [
+            {btn: "tab1Btn", chart: "tab1Chart"},
+            {btn: "tab2Btn", chart: "tab2Chart"},
+            {btn: "tab3Btn", chart: "tab3Chart"}
+        ];
+        tabs.forEach((tab, idx) => {
+            document.getElementById(tab.btn).onclick = function(){
+                tabs.forEach((t,i)=>{
+                    document.getElementById(t.chart).classList.toggle("active", i === idx);
+                    document.getElementById(t.btn).classList.toggle("active", i === idx);
+                });
+                setTimeout(() => {
+                    if(idx === 0 && histogramChart) histogramChart.resize();
+                    if(idx === 1 && pointsChart) { pointsChart.resize(); }
+                    if(idx === 2 && capabilityChart) capabilityChart.resize();
+                }, 100);
+            };
+        });
+
+        // Reset zoom button
+        document.getElementById("resetZoomBtn").onclick = function(){
+            if(pointsChart) pointsChart.resetZoom();
+        };
+
+        // Données d'exemple SPC Card
+        const exampleLSL = 25, exampleUSL = 40, exampleTarget = 32.5;
+        const exampleData = [
+            31.17, 31.12, 34.44, 34.186, 31.57, 28.7667, 28.6533, 24.242, 23.58, 26.166,
+            28.108, 28.268, 24.662, 25.71, 26.15, 29.8, 28.4, 27.2, 25.9, 26.3,
+            32.1, 31.8, 33.2, 30.5, 29.8, 25.6, 27.3, 28.9, 26.7, 24.8,
+            30.2, 29.5, 31.4, 28.6, 27.8, 26.2, 25.4, 28.7, 29.2, 27.6,
+            31.9, 30.8, 29.1, 28.3, 27.5, 26.9, 25.8, 28.1, 29.4, 27.1,
+            30.6, 29.7, 28.5, 27.4, 26.5, 25.7, 28.4, 29.6, 27.9, 31.2,
+            30.1, 28.8, 27.3, 26.4, 25.9, 28.2, 29.3, 27.7, 30.9, 29.9
+        ];
+
+        document.getElementById("loadExampleBtn").onclick = function(){
+            const t = translations[currentLanguage];
+            document.getElementById('projectName').value = t.projectName;
+            document.getElementById('pilotName').value = t.pilotName;
+            document.getElementById('analysisDate').value = today;
+            dataInput.value = exampleData.join(", ");
+            document.getElementById('lslInput').value = exampleLSL;
+            document.getElementById('uslInput').value = exampleUSL;
+            document.getElementById('targetInput').value = exampleTarget;
+            feedback.textContent = t.formatLoadedExample;
+            feedback.classList.add('show');
+            setTimeout(() => {
+                document.getElementById('calculateBtn').click();
+            }, 500);
+        };
+
+        document.getElementById("clearBtn").onclick = function(){
+            document.getElementById('projectName').value = "";
+            document.getElementById('pilotName').value = "";
+            document.getElementById('analysisDate').value = today;
+            dataInput.value = "";
+            document.getElementById('lslInput').value = "";
+            document.getElementById('uslInput').value = "";
+            document.getElementById('targetInput').value = "";
+            feedback.textContent = "";
+            feedback.classList.remove('show');
+            document.getElementById('resultSection').style.display = "none";
+            emailRecipients = [];
+            renderEmailTags();
+        };
+
+        // Fonctions statistiques
+        function parseData(str){
+            return str.split(",").map(v => parseFloat(v.trim())).filter(v=>!isNaN(v));
+        }
+        function mean(arr){return arr.reduce((a,b)=>a+b,0)/arr.length;}
+        function stddev(arr){
+            const m = mean(arr);
+            return Math.sqrt(arr.reduce((s,v)=>(s+(v-m)**2),0)/(arr.length-1));
+        }
+        function min(arr){return Math.min(...arr);}
+        function max(arr){return Math.max(...arr);}
+        function range(arr){return max(arr)-min(arr);}
+        function cp(usl,lsl,std){ return (usl-lsl)/(6*std);}
+        function cpu(usl,mean,std){ return (usl-mean)/(3*std);}
+        function cpl(mean,lsl,std){ return (mean-lsl)/(3*std);}
+        function cpk(usl,lsl,mean,std){ return Math.min(cpu(usl,mean,std), cpl(mean,lsl,std)); }
+        function it(usl,lsl){ return usl-lsl; }
+
+        function statusClass(val){
+            const t = translations[currentLanguage];
+            if(val >= 1.33) return {cls:"status-good", text:t.capable, color:HB_GOOD};
+            if(val >= 1.00) return {cls:"status-marginal", text:t.toImprove, color:HB_MARGINAL};
+            return {cls:"status-bad", text:t.notCapable, color:HB_BAD};
+        }
+
+        function formatDate(dateString, lang) {
+            if(lang === 'de') {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString + 'T00:00:00').toLocaleDateString('de-DE', options);
+            } else if(lang === 'es') {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString + 'T00:00:00').toLocaleDateString('es-ES', options);
+            } else if(lang === 'en') {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString + 'T00:00:00').toLocaleDateString('en-US', options);
+            } else {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString + 'T00:00:00').toLocaleDateString('fr-FR', options);
+            }
+        }
+
+        let histogramChart, pointsChart, capabilityChart;
+
+        document.getElementById("calculateBtn").onclick = function(){
+            const t = translations[currentLanguage];
+            const dataArr = parseData(dataInput.value);
+            const lsl = parseFloat(document.getElementById('lslInput').value);
+            const usl = parseFloat(document.getElementById('uslInput').value);
+            const target = parseFloat(document.getElementById('targetInput').value);
+            const projectName = document.getElementById('projectName').value || t.titleMain;
+            const pilotName = document.getElementById('pilotName').value || "N/A";
+            const analysisDate = document.getElementById('analysisDate').value || today;
+            
+            if(dataArr.length < 2 || !lsl || !usl || usl <= lsl){
+                alert(t.errorInput);
+                return;
+            }
+
+            // Calculs
+            const n = dataArr.length;
+            const meanV = mean(dataArr);
+            const stdV = stddev(dataArr);
+            const minV = min(dataArr);
+            const maxV = max(dataArr);
+            const rangeV = range(dataArr);
+            const cpV = cp(usl,lsl,stdV);
+            const cpuV = cpu(usl,meanV,stdV);
+            const cplV = cpl(meanV,lsl,stdV);
+            const cpkV = cpk(usl,lsl,meanV,stdV);
+            const itV = it(usl,lsl);
+
+            // Préparer les données pour l'email
+            reportData = `${t.project}: ${projectName}\n`;
+            reportData += `${t.pilot}: ${pilotName}\n`;
+            reportData += `${t.analysisDate}: ${formatDate(analysisDate, currentLanguage)}\n\n`;
+            reportData += `${t.sampleSize}: ${n}\n`;
+            reportData += `${t.mean}: ${meanV.toFixed(3)}\n`;
+            reportData += `${t.stddev}: ${stdV.toFixed(3)}\n\n`;
+            reportData += `Cpk: ${cpkV.toFixed(3)}\n`;
+            reportData += `Cp: ${cpV.toFixed(3)}\n`;
+
+            // En-tête du rapport
+            let headerHTML = `
+                <h2>${t.reportTitle}</h2>
+                <div class="report-header-grid">
+                    <div class="report-header-item">
+                        <span class="report-header-label">${t.project}</span>
+                        <span class="report-header-value">${projectName}</span>
+                    </div>
+                    <div class="report-header-item">
+                        <span class="report-header-label">${t.pilot}</span>
+                        <span class="report-header-value">${pilotName}</span>
+                    </div>
+                    <div class="report-header-item">
+                        <span class="report-header-label">${t.analysisDate}</span>
+                        <span class="report-header-value">${formatDate(analysisDate, currentLanguage)}</span>
+                    </div>
+                    <div class="report-header-item">
+                        <span class="report-header-label">${t.numberMeasures}</span>
+                        <span class="report-header-value">${n}</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('reportHeader').innerHTML = headerHTML;
+            document.getElementById('reportHeader').style.display = "block";
+
+            // Statistiques
+            let statsHTML = `<table class='hb-summary-table'><tr><th>${t.tableIndex}</th><th>${t.tableValue}</th><th>${t.tableFormula}</th></tr>`;
+            statsHTML += `<tr><td>${t.sampleSize}</td><td><strong>${n}</strong></td><td></td></tr>`;
+            statsHTML += `<tr><td>${t.mean}</td><td><strong>${meanV.toFixed(3)}</strong></td><td>${t.centerDistribution}</td></tr>`;
+            statsHTML += `<tr><td>${t.stddev}</td><td><strong>${stdV.toFixed(3)}</strong></td><td>${t.dataDispersion}</td></tr>`;
+            statsHTML += `<tr><td>${t.minimum}</td><td><strong>${minV.toFixed(3)}</strong></td><td>${t.lowestValue}</td></tr>`;
+            statsHTML += `<tr><td>${t.maximum}</td><td><strong>${maxV.toFixed(3)}</strong></td><td>${t.highestValue}</td></tr>`;
+            statsHTML += `<tr><td>${t.range}</td><td><strong>${rangeV.toFixed(3)}</strong></td><td>${t.maxMin}</td></tr>`;
+            statsHTML += "</table>";
+            document.getElementById('statsTable').innerHTML = statsHTML;
+
+            // Tableau des indices
+            let tableHTML = "";
+            tableHTML += `<tr><td><strong>Cp</strong></td><td>${cpV.toFixed(3)}</td><td style="font-size:0.85rem;">${t.cpFormula}</td><td><span class="${statusClass(cpV).cls}">${statusClass(cpV).text}</span></td></tr>`;
+            tableHTML += `<tr><td><strong>Cpk</strong></td><td>${cpkV.toFixed(3)}</td><td style="font-size:0.85rem;">${t.cpkFormula}</td><td><span class="${statusClass(cpkV).cls}">${statusClass(cpkV).text}</span></td></tr>`;
+            tableHTML += `<tr><td><strong>Cpu</strong></td><td>${cpuV.toFixed(3)}</td><td style="font-size:0.85rem;">${t.cpuFormula}</td><td></td></tr>`;
+            tableHTML += `<tr><td><strong>Cpl</strong></td><td>${cplV.toFixed(3)}</td><td style="font-size:0.85rem;">${t.cplFormula}</td><td></td></tr>`;
+            tableHTML += `<tr><td><strong>IT</strong></td><td>${itV.toFixed(3)}</td><td style="font-size:0.85rem;">${t.itFormula}</td><td></td></tr>`;
+            document.getElementById('capabilityTable').innerHTML = tableHTML;
+
+            // Interprétation
+            let interpClass = "interp-bad", interpMsg = t.capabilityNotCapable;
+            if(cpkV >= 1.33) { 
+                interpClass = "interp-good"; 
+                interpMsg = t.capabilityExcellent; 
+            } else if(cpkV >= 1.00) { 
+                interpClass = "interp-marginal"; 
+                interpMsg = t.capabilityImprove; 
+            }
+            interpMsg += ` (Cpk = ${cpkV.toFixed(3)})`;
+            let interpHTML = `<div class="hb-interpretation ${interpClass}">${interpMsg}</div>`;
+            if(Math.abs(meanV - (lsl + usl)/2) > itV * 0.1) {
+                interpHTML += `<div class="hb-interpretation interp-marginal" style="margin-top:12px;">${t.capabilityNotCentered} ${((meanV - target)).toFixed(2)} ${t.unitDifference}</div>`;
+            }
+            document.getElementById('interpretationDiv').innerHTML = interpHTML;
+
+            // Graphique Histogramme
+            if(histogramChart && histogramChart.destroy) histogramChart.destroy();
+            let bins = Math.ceil(Math.sqrt(n));
+            let valuesSorted = [...dataArr].sort((a,b)=>a-b);
+            let minVh = minV, maxVh = maxV;
+            let binSize = (maxVh - minVh)/bins;
+            let binCounts = Array(bins).fill(0);
+            valuesSorted.forEach(v=>{
+                let idx = Math.min(Math.floor((v - minVh)/binSize), bins-1);
+                binCounts[idx]++;
+            });
+            const binLabels = [];
+            for(let i=0;i<bins;i++) binLabels.push((minVh+i*binSize).toFixed(1));
+            
+            histogramChart = new Chart(document.getElementById("histogramChart"), {
+                type: "bar",
+                data: {
+                    labels: binLabels,
+                    datasets: [{
+                        label: "Fréquence",
+                        backgroundColor: HB_BLUE,
+                        borderColor: HB_BLUE,
+                        borderWidth: 1,
+                        data: binCounts
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {display:false},
+                        title: {display:true, text:t.distributionTitle}
+                    },
+                    scales: {
+                        x: {title:{display:true,text:t.measureValue},grid:{display:false}},
+                        y: {title:{display:true,text:"Fréquence"},grid:{display:true, color:"#e0e8f0"}}
+                    }
+                }
+            });
+
+            // Graphique Nuage de Points avec ZOOM et PAN
+            if(pointsChart && pointsChart.destroy) pointsChart.destroy();
+            
+            let chartConfig = {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: n}, (_, i) => i+1),
+                    datasets: [
+                        {
+                            label: t.processData,
+                            data: dataArr,
+                            backgroundColor: HB_BLUE,
+                            borderColor: HB_BLUE,
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.2,
+                            pointRadius: 6,
+                            pointHoverRadius: 9,
+                            pointBackgroundColor: HB_BLUE,
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: t.upperLimit,
+                            data: Array(n).fill(usl),
+                            borderColor: HB_BAD,
+                            borderWidth: 2,
+                            fill: false,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            tension: 0
+                        },
+                        {
+                            label: t.lowerLimit,
+                            data: Array(n).fill(lsl),
+                            borderColor: HB_BAD,
+                            borderWidth: 2,
+                            fill: false,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            tension: 0
+                        },
+                        {
+                            label: t.target,
+                            data: Array(n).fill(target || (lsl+usl)/2),
+                            borderColor: HB_ORANGE,
+                            borderWidth: 2,
+                            fill: false,
+                            borderDash: [2, 2],
+                            pointRadius: 0,
+                            tension: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {display: true, position: 'top'},
+                        title: {display: true, text: t.pointsCloudTitle},
+                        zoom: {
+                            zoom: {
+                                wheel: {enabled: true, speed: 0.1},
+                                pinch: {enabled: true},
+                                mode: 'xy'
+                            },
+                            pan: {
+                                enabled: true,
+                                mode: 'xy'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {display: true, text: t.measureNumber},
+                            grid: {color: '#e0e8f0'},
+                            ticks: {
+                                maxRotation: 0,
+                                minRotation: 0
+                            }
+                        },
+                        y: {
+                            title: {display: true, text: t.measureValue},
+                            grid: {color: '#e0e8f0'},
+                            min: lsl - (usl - lsl) * 0.2,
+                            max: usl + (usl - lsl) * 0.2
+                        }
+                    }
+                }
+            };
+            
+            pointsChart = new Chart(document.getElementById("pointsChart"), chartConfig);
+
+            // Graphique Capabilité
+            if(capabilityChart && capabilityChart.destroy) capabilityChart.destroy();
+            capabilityChart = new Chart(document.getElementById("capabilityChart"), {
+                type:'line',
+                data:{
+                    labels:[t.lowerLimit,t.processData,t.upperLimit],
+                    datasets:[
+                        {label:t.limits, data:[lsl, meanV, usl], borderColor:HB_BLUE, backgroundColor:HB_LIGHT, borderWidth:3, fill:true, tension:0.3},
+                        {label:t.sigma3, data:[meanV-3*stdV, meanV, meanV+3*stdV], borderColor:HB_ORANGE, borderWidth:2, borderDash:[5,5]}
+                    ]
+                },
+                options:{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins:{
+                        legend:{display:true},
+                        title:{display:true, text:t.capabilityDiagramTitle}
+                    },
+                    scales:{
+                        x:{title:{display:false}},
+                        y:{title:{display:true,text:t.measureValue},grid:{color:"#e0e8f0"}}
+                    }
+                }
+            });
+
+            document.getElementById('resultSection').style.display = "block";
+        };
+
+        // Export et impression
+        document.getElementById("exportBtn").onclick = function(){
+            const t = translations[currentLanguage];
+            const projectName = document.getElementById('projectName').value || "Analyse";
+            const pilotName = document.getElementById('pilotName').value || "N/A";
+            const analysisDate = document.getElementById('analysisDate').value;
+            
+            let text = "=====================================\n";
+            text += `${t.reportTitle.replace('📋 ', '')}\n`;
+            text += "HamelinBrands\n";
+            text += "=====================================\n\n";
+            text += `${t.project}: ${projectName}\n`;
+            text += `${t.pilot}: ${pilotName}\n`;
+            text += `${t.analysisDate}: ${formatDate(analysisDate, currentLanguage)}\n\n`;
+            text += document.getElementById('statsTable').innerText + "\n\n";
+            text += document.getElementById('capabilityTable').innerText + "\n\n";
+            text += document.getElementById('interpretationDiv').innerText;
+            
+            const blob = new Blob([text], {type: "text/plain"});
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Capabilite_${projectName.replace(/\s+/g, '_')}_${analysisDate}.txt`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        };
+
+        document.getElementById("printBtn").onclick = function(){
+            window.print();
+        };
+    </script>
+</body>
+</html>
